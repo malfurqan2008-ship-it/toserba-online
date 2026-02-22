@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Toserba Online</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+
+  <body>
+    <!-- Toast Notification -->
+    <div id="toast">Notifikasi</div>
+
+    <!-- Header + Navbar -->
+    <header>
+      <h1>Platform Jual Beli</h1>
+      <button class="hamburger" onclick="toggleNav()">&#9776;</button>
+      <nav id="navbar">
+        <a class="active" onclick="navTo('products', this)">Produk</a>
+        <a onclick="navTo('cart', this)">Keranjang</a>
+        <a onclick="navTo('history', this)">Riwayat</a>
+        <a onclick="navTo('login', this)">Login</a>
+        <a onclick="navTo('admin', this)">Admin</a>
+        <a class="nav-add" id="navAddProduct" onclick="navTo('addProduct', this)">+ Tambah Produk</a>
+        <div class="nav-user-info" id="navUserInfo" style="display:none;">
+            <div class="nav-user-avatar">U</div>
+            <span class="nav-user-name"></span>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Produk -->
+    <div class="container" id="products">
+      <h2>Produk Tersedia</h2>
+      <div class="category-filter" id="categoryFilter"></div>
+      <div class="product-list"></div>
+    </div>
+
+    <!-- Section Lainnya -->
+    <div class="container">
+      <!-- Keranjang -->
+      <section id="cart">
+        <h2>Keranjang Belanja</h2>
+        <ul id="cart-list"></ul>
+        <h3>Total: Rp<span id="total">0</span></h3>
+        <button
+          class="admin-btn success"
+          style="width: 100%; margin-top: 15px; padding: 14px; font-size: 16px"
+          onclick="goToCheckout()"
+        >
+          Lanjut ke Pembayaran
+        </button>
+      </section>
+
+      <!-- Checkout / Pembayaran -->
+      <section id="checkoutPage">
+        <h2>Checkout</h2>
+
+        <!-- Ringkasan Pesanan -->
+        <div class="order-summary">
+          <h3>Ringkasan Pesanan</h3>
+          <div id="orderItems"></div>
+          <div class="order-total">
+            <span>Total</span>
+            <span>Rp<span id="orderTotal">0</span></span>
+          </div>
+        </div>
+
+        <!-- Data Pembeli -->
+        <div class="order-summary">
+          <h3>Data Pembeli</h3>
+          <div class="checkout-form-group">
+            <label>Nama Lengkap</label>
+            <input
+              type="text"
+              id="buyerName"
+              class="admin-input"
+              placeholder="Nama lengkap"
+            />
+          </div>
+          <div class="checkout-form-group">
+            <label>No. HP / WhatsApp</label>
+            <input
+              type="tel"
+              id="buyerPhone"
+              class="admin-input"
+              placeholder="08xxxxxxxxxx"
+            />
+          </div>
+          <div class="checkout-form-group">
+            <label>Alamat Pengiriman</label>
+            <textarea
+              id="buyerAddress"
+              class="admin-input"
+              rows="3"
+              placeholder="Alamat lengkap..."
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Pilih Metode Pembayaran -->
+        <div class="order-summary">
+          <h3>Metode Pembayaran</h3>
+          <div class="payment-methods">
+            <label class="payment-option" onclick="selectPayment('bank')">
+              <input type="radio" name="payment" value="bank" />
+              <span class="payment-icon">&#127974;</span>
+              <span class="payment-name">Transfer Bank</span>
+              <span class="payment-desc">BCA, BNI, BRI, Mandiri</span>
+            </label>
+            <label class="payment-option" onclick="selectPayment('ewallet')">
+              <input type="radio" name="payment" value="ewallet" />
+              <span class="payment-icon">&#128241;</span>
+              <span class="payment-name">E-Wallet</span>
+              <span class="payment-desc">GoPay, OVO, DANA, ShopeePay</span>
+            </label>
+            <label class="payment-option" onclick="selectPayment('qris')">
+              <input type="radio" name="payment" value="qris" />
+              <span class="payment-icon">&#128274;</span>
+              <span class="payment-name">QRIS</span>
+              <span class="payment-desc">Scan QR dari semua aplikasi</span>
+            </label>
+            <label class="payment-option" onclick="selectPayment('cod')">
+              <input type="radio" name="payment" value="cod" />
+              <span class="payment-icon">&#128181;</span>
+              <span class="payment-name">COD</span>
+              <span class="payment-desc">Bayar di tempat saat barang tiba</span>
+            </label>
+          </div>
+
+          <!-- Detail Transfer Bank -->
+          <div class="payment-detail" id="detail-bank">
+            <h4>Pilih Bank Tujuan</h4>
+            <label class="bank-option" onclick="selectBank(this)">
+              <input type="radio" name="bank" value="BCA" />
+              <strong>BCA</strong> - 123 456 7890 a.n Toko Online
+            </label>
+            <label class="bank-option" onclick="selectBank(this)">
+              <input type="radio" name="bank" value="BNI" />
+              <strong>BNI</strong> - 098 765 4321 a.n Toko Online
+            </label>
+            <label class="bank-option" onclick="selectBank(this)">
+              <input type="radio" name="bank" value="BRI" />
+              <strong>BRI</strong> - 111 222 3334 a.n Toko Online
+            </label>
+            <label class="bank-option" onclick="selectBank(this)">
+              <input type="radio" name="bank" value="Mandiri" />
+              <strong>Mandiri</strong> - 555 666 7778 a.n Toko Online
+            </label>
+          </div>
+
+          <!-- Detail E-Wallet -->
+          <div class="payment-detail" id="detail-ewallet">
+            <h4>Pilih E-Wallet</h4>
+            <label class="ewallet-option" onclick="selectEwallet(this)">
+              <input type="radio" name="ewallet" value="GoPay" /> GoPay
+            </label>
+            <label class="ewallet-option" onclick="selectEwallet(this)">
+              <input type="radio" name="ewallet" value="OVO" /> OVO
+            </label>
+            <label class="ewallet-option" onclick="selectEwallet(this)">
+              <input type="radio" name="ewallet" value="DANA" /> DANA
+            </label>
+            <label class="ewallet-option" onclick="selectEwallet(this)">
+              <input type="radio" name="ewallet" value="ShopeePay" /> ShopeePay
+            </label>
+          </div>
+
+          <!-- Detail QRIS -->
+          <div class="payment-detail" id="detail-qris">
+            <h4>Scan QRIS</h4>
+            <div style="text-align: center; padding: 20px">
+              <div
+                style="
+                  width: 180px;
+                  height: 180px;
+                  background: #eee;
+                  border: 2px dashed #ccc;
+                  border-radius: 12px;
+                  margin: auto;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  font-size: 14px;
+                  color: #999;
+                "
+              >
+                QR Code akan muncul setelah konfirmasi
+              </div>
+              <p style="margin-top: 10px; font-size: 13px; color: #666">
+                Bisa scan dari GoPay, OVO, DANA, atau aplikasi bank
+              </p>
+            </div>
+          </div>
+
+          <!-- Detail COD -->
+          <div class="payment-detail" id="detail-cod">
+            <h4>Cash on Delivery (COD)</h4>
+            <p style="color: #666; font-size: 14px">
+              Bayar tunai saat barang diterima. Siapkan uang pas untuk
+              memudahkan kurir.
+            </p>
+          </div>
+        </div>
+
+        <!-- Tombol Bayar -->
+        <button class="btn-pay" id="btnPay" onclick="processPayment()" disabled>
+          Pilih metode pembayaran dulu
+        </button>
+        <button
+          class="admin-btn primary"
+          style="width: 100%; margin-top: 10px"
+          onclick="navTo('cart', document.querySelectorAll('nav a')[1])"
+        >
+          Kembali ke Keranjang
+        </button>
+      </section>
+
+      <!-- Riwayat Transaksi -->
+      <section id="history">
+        <h2>Riwayat Transaksi</h2>
+        <div class="history-filter">
+          <button class="active" onclick="filterHistory('all', this)">
+            Semua
+          </button>
+          <button onclick="filterHistory('success', this)">Berhasil</button>
+          <button onclick="filterHistory('pending', this)">Menunggu</button>
+        </div>
+        <div id="historyList"></div>
+      </section>
+
+      <!-- Login -->
+      <section id="login">
+        <!-- Tab Daftar / Masuk -->
+        <div id="loginUserView">
+            <div class="auth-tabs">
+                <button class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">Daftar</button>
+                <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Masuk</button>
+            </div>
+
+            <!-- FORM DAFTAR -->
+            <div id="registerForm" style="display:none;">
+                <h2 style="text-align:center;margin-bottom:5px;">Buat Akun Baru</h2>
+                <p style="text-align:center;color:#888;font-size:13px;margin-top:0;">Daftar dulu untuk mulai belanja</p>
+
+                <div class="gmail-login-box">
+                    <label style="font-size:13px;color:#555;">Nama Lengkap</label>
+                    <input type="text" id="regName" class="admin-input" placeholder="Nama lengkap kamu">
+
+                    <label style="font-size:13px;color:#555;">Email Gmail</label>
+                    <div class="gmail-input-wrap">
+                        <svg class="gmail-icon" viewBox="0 0 24 24" width="20" height="20">
+                            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/>
+                            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                        </svg>
+                        <input type="email" id="regEmail" class="admin-input" placeholder="email@gmail.com" style="padding-left:40px;margin:0;">
+                    </div>
+
+                    <label style="font-size:13px;color:#555;">Password</label>
+                    <input type="password" id="regPassword" class="admin-input" placeholder="Minimal 6 karakter">
+
+                    <label style="font-size:13px;color:#555;">Konfirmasi Password</label>
+                    <input type="password" id="regPasswordConfirm" class="admin-input" placeholder="Ulangi password">
+
+                    <label style="font-size:13px;color:#555;">No. HP (opsional)</label>
+                    <input type="tel" id="regPhone" class="admin-input" placeholder="08xxxxxxxxxx">
+
+                    <button class="gmail-btn" style="margin-top:12px;background:#28a745;color:white;border-color:#28a745;" onclick="registerUser()">
+                        Daftar Sekarang
+                    </button>
+                </div>
+                <p style="text-align:center;font-size:13px;color:#888;">Sudah punya akun? <a href="#" onclick="switchAuthTab('login');return false;" style="color:#2a72d4;">Masuk di sini</a></p>
+            </div>
+
+            <!-- FORM LOGIN -->
+            <div id="loginForm">
+                <h2 style="text-align:center;margin-bottom:5px;">Masuk</h2>
+                <p style="text-align:center;color:#888;font-size:13px;margin-top:0;">Login dengan akun yang sudah terdaftar</p>
+
+                <div class="gmail-login-box">
+                    <label style="font-size:13px;color:#555;">Email</label>
+                    <div class="gmail-input-wrap">
+                        <svg class="gmail-icon" viewBox="0 0 24 24" width="20" height="20">
+                            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/>
+                            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                        </svg>
+                        <input type="email" id="loginEmail" class="admin-input" placeholder="email@gmail.com" style="padding-left:40px;margin:0;">
+                    </div>
+
+                    <label style="font-size:13px;color:#555;">Password</label>
+                    <input type="password" id="loginPassword" class="admin-input" placeholder="Password">
+
+                    <button class="gmail-btn" style="margin-top:12px;" onclick="userLogin()">
+                        <svg viewBox="0 0 24 24" width="18" height="18" style="margin-right:8px;">
+                            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/>
+                            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                        </svg>
+                        Masuk
+                    </button>
+                </div>
+
+                <p style="text-align:center;font-size:13px;color:#888;">Belum punya akun? <a href="#" onclick="switchAuthTab('register');return false;" style="color:#2a72d4;">Daftar dulu</a></p>
+
+                <div class="login-divider"><span>Admin</span></div>
+
+                <input type="text" id="username" class="admin-input" placeholder="Username admin">
+                <input type="password" id="password" class="admin-input" placeholder="Password admin">
+                <button class="admin-btn primary" style="width:100%" onclick="adminLogin()">Masuk Admin</button>
+                <p style="margin-top:10px;color:#888;font-size:13px;text-align:center;">Admin: admin / 123</p>
+            </div>
+        </div>
+
+        <!-- View setelah login -->
+        <div id="loginLoggedInView" style="display:none;text-align:center;">
+            <div class="user-avatar" id="userAvatar">U</div>
+            <h2 id="loggedInName" style="margin-bottom:4px;"></h2>
+            <p id="loggedInEmail" style="color:#888;font-size:14px;margin-top:0;"></p>
+            <p id="loggedInPhone" style="color:#aaa;font-size:13px;margin-top:0;"></p>
+            <button class="admin-btn danger" style="width:100%;margin-top:15px;" onclick="gmailLogout()">Logout</button>
+        </div>
+      </section>
+
+      <!-- Tambah Produk (halaman terpisah) -->
+      <section id="addProduct">
+        <h2>Tambah Produk Baru</h2>
+        <div class="admin-section">
+          <h3>Informasi Produk</h3>
+          <label style="font-size: 13px; color: #555">Nama Produk</label>
+          <input
+            type="text"
+            id="apName"
+            class="admin-input"
+            placeholder="Contoh: Sepatu Nike Air Max"
+          />
+          <label style="font-size: 13px; color: #555">Harga (Rp)</label>
+          <input
+            type="number"
+            id="apPrice"
+            class="admin-input"
+            placeholder="Contoh: 250000"
+          />
+          <label style="font-size: 13px; color: #555">Jenis Produk</label>
+          <select id="apCategory" class="admin-input">
+            <option value="">-- Pilih Jenis --</option>
+          </select>
+          <label style="font-size: 13px; color: #555"
+            >Deskripsi (opsional)</label
+          >
+          <textarea
+            id="apDesc"
+            class="admin-input"
+            rows="3"
+            placeholder="Deskripsi singkat produk..."
+          ></textarea>
+          <label style="font-size: 13px; color: #555"
+            >URL Gambar (opsional)</label
+          >
+          <input
+            type="text"
+            id="apImg"
+            class="admin-input"
+            placeholder="https://contoh.com/gambar.jpg"
+          />
+          <div style="margin-top: 15px; display: flex; gap: 10px">
+            <button
+              class="admin-btn success"
+              style="flex: 1"
+              onclick="submitNewProduct()"
+            >
+              Tambah Produk
+            </button>
+            <button
+              class="admin-btn primary"
+              style="flex: 1"
+              onclick="navTo('products', document.querySelectorAll('nav a')[0])"
+            >
+              Kembali ke Produk
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Admin Panel -->
+      <section id="admin">
+        <h2>Admin Panel</h2>
+
+        <div id="adminNotLoggedIn" style="text-align: center; padding: 30px">
+          <p style="font-size: 18px; color: #666">
+            Anda harus login dulu sebagai admin.
+          </p>
+          <button
+            class="admin-btn primary"
+            onclick="document.querySelectorAll('nav a')[2].click()"
+          >
+            Ke Halaman Login
+          </button>
+        </div>
+
+        <div id="adminContent" style="display: none">
+          <div class="admin-section">
+            <h3>Kelola Jenis Produk</h3>
+            <div style="display: flex; gap: 8px">
+              <input
+                type="text"
+                id="newCategory"
+                class="admin-input"
+                placeholder="Nama jenis baru (misal: Elektronik)"
+                style="flex: 1"
+              />
+              <button class="admin-btn primary" onclick="addCategory()">
+                Tambah
+              </button>
+            </div>
+            <div id="categoryList" style="margin-top: 10px"></div>
+          </div>
+
+          <div class="admin-section">
+            <h3>Tambah Produk Baru</h3>
+            <input
+              type="text"
+              id="newName"
+              class="admin-input"
+              placeholder="Nama Produk"
+            />
+            <input
+              type="number"
+              id="newPrice"
+              class="admin-input"
+              placeholder="Harga"
+            />
+            <select id="newCategorySelect" class="admin-input">
+              <option value="">-- Pilih Jenis Produk --</option>
+            </select>
+            <input
+              type="text"
+              id="newImg"
+              class="admin-input"
+              placeholder="URL Gambar (opsional)"
+            />
+            <button class="admin-btn success" onclick="addProduct()">
+              Tambah Produk
+            </button>
+          </div>
+
+          <div class="admin-section">
+            <h3>Daftar Produk</h3>
+            <div id="adminProducts"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Modal Sukses Pembayaran -->
+    <div class="modal-overlay" id="paymentSuccessModal">
+      <div class="modal-box">
+        <div class="modal-icon">&#9989;</div>
+        <h2>Pembayaran Berhasil!</h2>
+        <p id="paymentSuccessMsg">Pesanan Anda sedang diproses.</p>
+        <button onclick="closePaymentModal()">Kembali Belanja</button>
+      </div>
+    </div>
+
+    <script src="js/app.js"></script>
+  </body>
+</html>
