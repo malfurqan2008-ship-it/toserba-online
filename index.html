@@ -234,12 +234,12 @@
         <!-- Tab Daftar / Masuk -->
         <div id="loginUserView">
             <div class="auth-tabs">
-                <button class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">Daftar</button>
-                <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Masuk</button>
+                <button class="auth-tab active" id="tabRegister" onclick="switchAuthTab('register')">Daftar</button>
+                <button class="auth-tab" id="tabLogin" onclick="switchAuthTab('login')">Masuk</button>
             </div>
 
             <!-- FORM DAFTAR -->
-            <div id="registerForm" style="display:none;">
+            <div id="registerForm">
                 <h2 style="text-align:center;margin-bottom:5px;">Buat Akun Baru</h2>
                 <p style="text-align:center;color:#888;font-size:13px;margin-top:0;">Daftar dulu untuk mulai belanja</p>
 
@@ -275,7 +275,7 @@
             </div>
 
             <!-- FORM LOGIN -->
-            <div id="loginForm">
+            <div id="loginForm" style="display:none;">
                 <h2 style="text-align:center;margin-bottom:5px;">Masuk</h2>
                 <p style="text-align:center;color:#888;font-size:13px;margin-top:0;">Login dengan akun yang sudah terdaftar</p>
 
@@ -451,6 +451,26 @@
           <div class="admin-section">
             <h3>Daftar Produk</h3>
             <div id="adminProducts"></div>
+          </div>
+
+          <div class="admin-section">
+            <h3>&#128260; Sinkronisasi Data</h3>
+            <p style="font-size:13px; color:#666; margin-top:0">
+              Pindahkan data ke perangkat lain dengan Export &amp; Import.
+            </p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap">
+              <button class="admin-btn primary" style="flex:1; min-width:140px" onclick="exportData()">
+                &#128229; Export Data
+              </button>
+              <label class="admin-btn success" style="flex:1; min-width:140px; text-align:center; cursor:pointer; margin:0">
+                &#128228; Import Data
+                <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
+              </label>
+            </div>
+            <p style="font-size:12px; color:#999; margin-bottom:0">
+              Export = simpan semua data ke file JSON.<br>
+              Import = muat data dari file JSON ke perangkat ini.
+            </p>
           </div>
         </div>
       </section>

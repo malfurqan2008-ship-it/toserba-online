@@ -1,0 +1,63 @@
+{
+  "products": [
+    {
+      "name": "telur",
+      "price": 3000,
+      "img": "https://res.cloudinary.com/dk0z4ums3/image/upload/v1592885785/attached_image/inilah-manfaat-telur-dan-cara-menyimpannya-0-alodokter.jpg",
+      "category": "Makanan"
+    },
+    {
+      "name": "kaus",
+      "price": 55000,
+      "img": "https://p16-images-sign-sg.tokopedia-static.net/tos-alisg-i-aphluv4xwc-sg/img/VqbcmM/2022/12/8/104c228e-70ea-49a3-b5d0-0745291e74e0.jpg~tplv-aphluv4xwc-resize-jpeg:700:0.jpeg?lk3s=0ccea506&x-expires=1771711899&x-signature=ZHEVNWpD6nIt5tQdbRgXBJBSA%2Fk%3D&x-signature-webp=h0D50%2BKcu0DoKc6xH%2BdSm6BjMRE%3D",
+      "category": "Pakaian"
+    },
+    {
+      "name": "mesin potong kayu",
+      "price": 2355000,
+      "img": "https://orient.co.id/cdn/shop/products/WG620NEW_8a9b0d24-a121-4a1c-9e9d-d8f351b4bb8f_900x.jpg?v=1637304531",
+      "category": "Elektronik"
+    },
+    {
+      "name": "susu ultra milk",
+      "price": 18000,
+      "img": "https://image.astronauts.cloud/product-images/2025/2/UltraMilkFullCreamSusuUHT750ml1_107323fb-a7b4-4e18-8ffb-100d3da9b918_900x900.jpg",
+      "category": "Makanan"
+    },
+    {
+      "name": "minyak sawit",
+      "price": 40900,
+      "img": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSmSoo9DQ-RKD68XWBsSm9FujAdEBF2kG8nVojfMlCDKAZVSNmDZdsu8IdnVI0&s",
+      "category": "Makanan"
+    }
+  ],
+  "categories": [
+    "Elektronik",
+    "Pakaian",
+    "Makanan"
+  ],
+  "transactions": [
+    {
+      "id": "TRX-1771703316530",
+      "date": "22/2/2026, 02.48.36",
+      "buyer": {
+        "name": "rahmat",
+        "phone": "08547654687",
+        "address": "bilui"
+      },
+      "items": [
+        {
+          "name": "telur",
+          "price": 3000
+        }
+      ],
+      "total": 3000,
+      "method": "DANA",
+      "status": "success"
+    }
+  ],
+  "cart": [],
+  "registeredUsers": [],
+  "loggedInUser": null,
+  "exportDate": "22/2/2026, 16.27.10"
+}

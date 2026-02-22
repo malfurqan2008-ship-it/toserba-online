@@ -1,0 +1,2008 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Toserba Online</title>
+
+  <style>
+    /* ========================================
+       RESET & BASE
+       ======================================== */
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f3f3f3;
+    }
+
+    /* ========================================
+       HEADER
+       ======================================== */
+    header {
+      background: #1a1a2e;
+      color: #fff;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 22px;
+      padding: 16px 0;
+      white-space: nowrap;
+    }
+
+    /* ========================================
+       NAVBAR
+       ======================================== */
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    nav a {
+      color: #ccc;
+      text-decoration: none;
+      padding: 18px;
+      font-size: 15px;
+      font-weight: 500;
+      transition: 0.3s;
+      position: relative;
+      cursor: pointer;
+    }
+
+    nav a:hover,
+    nav a.active {
+      color: #fff;
+      background: rgba(255,255,255,0.1);
+    }
+
+    nav a.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: #4fc3f7;
+      border-radius: 3px 3px 0 0;
+    }
+
+    nav a.nav-add {
+      background: #28a745;
+      color: #fff;
+      border-radius: 6px;
+      padding: 10px 16px;
+      margin-left: 6px;
+      display: none;
+    }
+
+    nav a.nav-add:hover {
+      background: #218838;
+    }
+
+    /* ========================================
+       HAMBURGER (TABLET & MOBILE)
+       ======================================== */
+    .hamburger {
+      display: none;
+      font-size: 26px;
+      background: none;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      padding: 10px;
+      z-index: 1001;
+      position: relative;
+    }
+
+    @media (max-width: 1024px) {
+      .hamburger {
+        display: block;
+      }
+
+      nav {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: #1a1a2e;
+        flex-direction: column;
+        gap: 0;
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.4s ease;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        pointer-events: none;
+      }
+
+      nav.open {
+        max-height: 500px;
+        pointer-events: auto;
+      }
+
+      nav a {
+        padding: 14px 24px;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+        width: 100%;
+        box-sizing: border-box;
+      }
+
+      nav a.nav-add {
+        border-radius: 0;
+        margin-left: 0;
+      }
+
+      .nav-user-info {
+        padding: 12px 24px;
+        border-top: 1px solid rgba(255,255,255,0.1);
+      }
+    }
+
+    /* ========================================
+       CONTAINER
+       ======================================== */
+    .container {
+      width: 90%;
+      max-width: 1100px;
+      margin: 20px auto;
+    }
+
+    /* ========================================
+       PRODUCT GRID
+       ======================================== */
+    .product-list {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    @media (max-width: 1024px) {
+      .product-list { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (max-width: 768px) {
+      .product-list { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    }
+
+    @media (max-width: 480px) {
+      .product-list { grid-template-columns: 1fr; }
+    }
+
+    .product {
+      background: #fff;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      text-align: center;
+      transition: 0.3s;
+    }
+
+    .product:hover {
+      transform: scale(1.05);
+    }
+
+    .product img {
+      width: 100%;
+      border-radius: 8px;
+    }
+
+    .product button {
+      margin-top: 10px;
+      padding: 10px 15px;
+      background: #2a72d4;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    /* ========================================
+       SECTIONS
+       ======================================== */
+    #cart, #login, #admin, #addProduct, #checkoutPage, #history {
+      display: none;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    #login       { max-width: 440px; margin: auto; }
+    #admin        { max-width: 550px; margin: auto; }
+    #addProduct   { max-width: 550px; margin: auto; }
+    #checkoutPage { max-width: 600px; margin: auto; }
+    #history      { max-width: 700px; margin: auto; }
+
+    #cart ul    { list-style: none; padding: 0; }
+    #cart ul li { padding: 8px 0; border-bottom: 1px solid #ccc; }
+
+    /* ========================================
+       AUTH TABS
+       ======================================== */
+    .auth-tabs {
+      display: flex;
+      border-bottom: 2px solid #e0e0e0;
+      margin-bottom: 20px;
+    }
+
+    .auth-tab {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      background: none;
+      font-size: 15px;
+      font-weight: 600;
+      color: #999;
+      cursor: pointer;
+      transition: 0.3s;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+    }
+
+    .auth-tab:hover { color: #555; }
+
+    .auth-tab.active {
+      color: #2a72d4;
+      border-bottom-color: #2a72d4;
+    }
+
+    /* ========================================
+       GMAIL / LOGIN FORM
+       ======================================== */
+    .gmail-login-box {
+      background: #f8f9fa;
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .gmail-input-wrap {
+      position: relative;
+      margin-bottom: 0;
+    }
+
+    .gmail-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 1;
+    }
+
+    .gmail-btn {
+      width: 100%;
+      padding: 12px;
+      margin-top: 8px;
+      border: 1px solid #dadce0;
+      border-radius: 6px;
+      background: #fff;
+      color: #3c4043;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.2s;
+    }
+
+    .gmail-btn:hover {
+      background: #f7f8f8;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+    }
+
+    .login-divider {
+      display: flex;
+      align-items: center;
+      margin: 20px 0;
+      color: #aaa;
+      font-size: 13px;
+    }
+
+    .login-divider::before,
+    .login-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #ddd;
+    }
+
+    .login-divider span {
+      padding: 0 12px;
+      white-space: nowrap;
+    }
+
+    .user-avatar {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: #2a72d4;
+      color: #fff;
+      font-size: 28px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 10px auto 15px;
+    }
+
+    .nav-user-info {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #4fc3f7;
+      font-size: 13px;
+      padding: 0 10px;
+      white-space: nowrap;
+    }
+
+    .nav-user-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #4fc3f7;
+      color: #1a1a2e;
+      font-size: 12px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ========================================
+       CATEGORY FILTER
+       ======================================== */
+    .category-filter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .category-filter button {
+      padding: 8px 16px;
+      border: 2px solid #2a72d4;
+      border-radius: 20px;
+      background: #fff;
+      color: #2a72d4;
+      cursor: pointer;
+      font-size: 14px;
+      transition: 0.3s;
+    }
+
+    .category-filter button:hover,
+    .category-filter button.active {
+      background: #2a72d4;
+      color: #fff;
+    }
+
+    /* ========================================
+       ADMIN PANEL
+       ======================================== */
+    .admin-section {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      border: 1px solid #e0e0e0;
+    }
+
+    .admin-section h3 {
+      margin-top: 0;
+      color: #333;
+      border-bottom: 2px solid #2a72d4;
+      padding-bottom: 8px;
+    }
+
+    .admin-input {
+      width: 100%;
+      padding: 10px;
+      margin: 6px 0;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      box-sizing: border-box;
+      font-size: 14px;
+    }
+
+    .admin-btn {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 6px;
+      color: #fff;
+      cursor: pointer;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+
+    .admin-btn.primary { background: #2a72d4; }
+    .admin-btn.danger  { background: #d9534f; }
+    .admin-btn.success { background: #28a745; }
+
+    /* ========================================
+       TAGS
+       ======================================== */
+    .category-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      background: #e8f0fe;
+      color: #2a72d4;
+      border-radius: 12px;
+      font-size: 12px;
+      margin: 5px 2px;
+    }
+
+    .category-list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      background: #fff;
+      border-radius: 6px;
+      margin: 6px 0;
+      border: 1px solid #e0e0e0;
+    }
+
+    /* ========================================
+       TRANSACTION HISTORY
+       ======================================== */
+    .history-empty {
+      text-align: center;
+      padding: 40px 20px;
+      color: #999;
+    }
+
+    .history-empty span {
+      font-size: 48px;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .trx-card {
+      background: #f8f9fa;
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+      transition: 0.2s;
+    }
+
+    .trx-card:hover {
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .trx-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .trx-id {
+      font-size: 13px;
+      color: #888;
+      font-family: monospace;
+    }
+
+    .trx-date {
+      font-size: 13px;
+      color: #666;
+    }
+
+    .trx-status {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .trx-status.success { background: #d4edda; color: #155724; }
+    .trx-status.pending { background: #fff3cd; color: #856404; }
+
+    .trx-items {
+      border-top: 1px solid #e0e0e0;
+      padding-top: 10px;
+      margin-bottom: 10px;
+    }
+
+    .trx-item-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      font-size: 14px;
+      color: #444;
+    }
+
+    .trx-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #e0e0e0;
+      padding-top: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .trx-total {
+      font-size: 16px;
+      font-weight: bold;
+      color: #1a1a2e;
+    }
+
+    .trx-method {
+      font-size: 13px;
+      color: #2a72d4;
+      background: #e8f0fe;
+      padding: 4px 10px;
+      border-radius: 12px;
+    }
+
+    .trx-buyer {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 10px;
+    }
+
+    .history-filter {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .history-filter button {
+      padding: 6px 14px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 13px;
+      transition: 0.2s;
+    }
+
+    .history-filter button:hover,
+    .history-filter button.active {
+      background: #1a1a2e;
+      color: #fff;
+      border-color: #1a1a2e;
+    }
+
+    /* ========================================
+       CHECKOUT & PAYMENT
+       ======================================== */
+    .order-summary {
+      background: #f8f9fa;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 20px;
+      border: 1px solid #e0e0e0;
+    }
+
+    .order-summary h3 {
+      margin-top: 0;
+      border-bottom: 2px solid #2a72d4;
+      padding-bottom: 8px;
+      color: #333;
+    }
+
+    .order-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #eee;
+      font-size: 14px;
+    }
+
+    .order-item:last-child { border-bottom: none; }
+
+    .order-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 18px;
+      font-weight: bold;
+      padding-top: 12px;
+      margin-top: 8px;
+      border-top: 2px solid #333;
+      color: #1a1a2e;
+    }
+
+    .payment-methods {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .payment-option {
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      padding: 15px;
+      cursor: pointer;
+      transition: 0.3s;
+      text-align: center;
+      background: #fff;
+    }
+
+    .payment-option:hover {
+      border-color: #2a72d4;
+      background: #f0f6ff;
+    }
+
+    .payment-option.selected {
+      border-color: #2a72d4;
+      background: #e8f0fe;
+      box-shadow: 0 0 0 3px rgba(42,114,212,0.2);
+    }
+
+    .payment-option input[type="radio"] { display: none; }
+
+    .payment-icon {
+      font-size: 28px;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .payment-name {
+      font-weight: 600;
+      font-size: 14px;
+      color: #333;
+    }
+
+    .payment-desc {
+      font-size: 12px;
+      color: #888;
+      margin-top: 4px;
+    }
+
+    .payment-detail {
+      background: #f8f9fa;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .payment-detail.visible { display: block; }
+
+    .payment-detail h4 {
+      margin-top: 0;
+      color: #2a72d4;
+    }
+
+    .bank-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .bank-option:hover,
+    .bank-option.selected {
+      border-color: #2a72d4;
+      background: #e8f0fe;
+    }
+
+    .bank-option input[type="radio"] { display: none; }
+
+    .ewallet-option {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border: 1px solid #ddd;
+      border-radius: 20px;
+      margin: 4px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 14px;
+    }
+
+    .ewallet-option:hover,
+    .ewallet-option.selected {
+      border-color: #2a72d4;
+      background: #e8f0fe;
+    }
+
+    .ewallet-option input[type="radio"] { display: none; }
+
+    .checkout-form-group {
+      margin-bottom: 12px;
+    }
+
+    .checkout-form-group label {
+      display: block;
+      font-size: 13px;
+      color: #555;
+      margin-bottom: 4px;
+    }
+
+    .btn-pay {
+      width: 100%;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+      color: #fff;
+      background: #28a745;
+    }
+
+    .btn-pay:hover    { background: #218838; }
+    .btn-pay:disabled { background: #ccc; cursor: not-allowed; }
+
+    /* ========================================
+       MODAL
+       ======================================== */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3000;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.3s;
+    }
+
+    .modal-overlay.show {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 16px;
+      padding: 40px 30px;
+      text-align: center;
+      max-width: 400px;
+      width: 90%;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+      transform: scale(0.8);
+      transition: 0.3s;
+    }
+
+    .modal-overlay.show .modal-box {
+      transform: scale(1);
+    }
+
+    .modal-icon {
+      font-size: 60px;
+      margin-bottom: 10px;
+    }
+
+    .modal-box h2 { color: #28a745; margin-bottom: 8px; }
+    .modal-box p  { color: #666; font-size: 14px; line-height: 1.6; }
+
+    .modal-box button {
+      margin-top: 20px;
+      padding: 12px 30px;
+      background: #2a72d4;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    /* ========================================
+       RESPONSIVE — TABLET (max 1024px)
+       ======================================== */
+    @media (max-width: 1024px) {
+      header h1 { font-size: 18px; }
+
+      .container { width: 94%; }
+
+      #login, #admin, #addProduct, #checkoutPage, #history {
+        max-width: 100%;
+        margin: 0 auto;
+      }
+
+      .product { padding: 12px; }
+      .product h3 { font-size: 15px; }
+      .product button { padding: 8px 12px; font-size: 13px; }
+    }
+
+    /* ========================================
+       RESPONSIVE — SMALL TABLET (max 768px)
+       ======================================== */
+    @media (max-width: 768px) {
+      header { padding: 0 12px; }
+      header h1 { font-size: 17px; }
+
+      .container { width: 96%; margin: 12px auto; }
+
+      .payment-methods { grid-template-columns: 1fr 1fr; }
+
+      .order-summary { padding: 12px; }
+
+      .trx-header { flex-direction: column; }
+      .trx-footer { flex-direction: column; align-items: flex-start; }
+
+      .category-filter { gap: 6px; }
+      .category-filter button { padding: 6px 12px; font-size: 13px; }
+
+      .admin-section { padding: 12px; }
+    }
+
+    /* ========================================
+       RESPONSIVE — MOBILE (max 480px)
+       ======================================== */
+    @media (max-width: 480px) {
+      header h1 { font-size: 15px; }
+
+      .payment-methods { grid-template-columns: 1fr; }
+
+      .modal-box { padding: 25px 20px; }
+      .modal-icon { font-size: 45px; }
+
+      .gmail-login-box { padding: 14px; }
+
+      .admin-input { padding: 8px; font-size: 13px; }
+      .admin-btn   { padding: 8px 14px; font-size: 13px; }
+    }
+
+    /* ========================================
+       TOAST NOTIFICATION
+       ======================================== */
+    #toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #333;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 8px;
+      opacity: 0;
+      transition: 0.5s;
+      z-index: 2000;
+      pointer-events: none;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Toast Notification -->
+  <div id="toast">Notifikasi</div>
+
+  <!-- ========== HEADER + NAVBAR ========== -->
+  <header>
+    <h1>Platform Jual Beli</h1>
+    <button class="hamburger" onclick="toggleNav()">&#9776;</button>
+    <nav id="navbar">
+      <a class="active" onclick="navTo('products', this)">Produk</a>
+      <a onclick="navTo('cart', this)">Keranjang</a>
+      <a onclick="navTo('history', this)">Riwayat</a>
+      <a onclick="navTo('login', this)">Login</a>
+      <a onclick="navTo('admin', this)">Admin</a>
+      <a class="nav-add" id="navAddProduct" onclick="navTo('addProduct', this)">+ Tambah Produk</a>
+      <div class="nav-user-info" id="navUserInfo" style="display:none">
+        <div class="nav-user-avatar">U</div>
+        <span class="nav-user-name"></span>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ========== PRODUK ========== -->
+  <div class="container" id="products">
+    <h2>Produk Tersedia</h2>
+    <div class="category-filter" id="categoryFilter"></div>
+    <div class="product-list"></div>
+  </div>
+
+  <!-- ========== SECTION LAINNYA ========== -->
+  <div class="container">
+
+    <!-- Keranjang -->
+    <section id="cart">
+      <h2>Keranjang Belanja</h2>
+      <ul id="cart-list"></ul>
+      <h3>Total: Rp<span id="total">0</span></h3>
+      <button
+        class="admin-btn success"
+        style="width:100%; margin-top:15px; padding:14px; font-size:16px"
+        onclick="goToCheckout()"
+      >
+        Lanjut ke Pembayaran
+      </button>
+    </section>
+
+    <!-- Checkout / Pembayaran -->
+    <section id="checkoutPage">
+      <h2>Checkout</h2>
+
+      <!-- Ringkasan Pesanan -->
+      <div class="order-summary">
+        <h3>Ringkasan Pesanan</h3>
+        <div id="orderItems"></div>
+        <div class="order-total">
+          <span>Total</span>
+          <span>Rp<span id="orderTotal">0</span></span>
+        </div>
+      </div>
+
+      <!-- Data Pembeli -->
+      <div class="order-summary">
+        <h3>Data Pembeli</h3>
+        <div class="checkout-form-group">
+          <label>Nama Lengkap</label>
+          <input type="text" id="buyerName" class="admin-input" placeholder="Nama lengkap" />
+        </div>
+        <div class="checkout-form-group">
+          <label>No. HP / WhatsApp</label>
+          <input type="tel" id="buyerPhone" class="admin-input" placeholder="08xxxxxxxxxx" />
+        </div>
+        <div class="checkout-form-group">
+          <label>Alamat Pengiriman</label>
+          <textarea id="buyerAddress" class="admin-input" rows="3" placeholder="Alamat lengkap..."></textarea>
+        </div>
+      </div>
+
+      <!-- Metode Pembayaran -->
+      <div class="order-summary">
+        <h3>Metode Pembayaran</h3>
+        <div class="payment-methods">
+          <label class="payment-option" onclick="selectPayment('bank')">
+            <input type="radio" name="payment" value="bank" />
+            <span class="payment-icon">&#127974;</span>
+            <span class="payment-name">Transfer Bank</span>
+            <span class="payment-desc">BCA, BNI, BRI, Mandiri</span>
+          </label>
+          <label class="payment-option" onclick="selectPayment('ewallet')">
+            <input type="radio" name="payment" value="ewallet" />
+            <span class="payment-icon">&#128241;</span>
+            <span class="payment-name">E-Wallet</span>
+            <span class="payment-desc">GoPay, OVO, DANA, ShopeePay</span>
+          </label>
+          <label class="payment-option" onclick="selectPayment('qris')">
+            <input type="radio" name="payment" value="qris" />
+            <span class="payment-icon">&#128274;</span>
+            <span class="payment-name">QRIS</span>
+            <span class="payment-desc">Scan QR dari semua aplikasi</span>
+          </label>
+          <label class="payment-option" onclick="selectPayment('cod')">
+            <input type="radio" name="payment" value="cod" />
+            <span class="payment-icon">&#128181;</span>
+            <span class="payment-name">COD</span>
+            <span class="payment-desc">Bayar di tempat saat barang tiba</span>
+          </label>
+        </div>
+
+        <!-- Detail Transfer Bank -->
+        <div class="payment-detail" id="detail-bank">
+          <h4>Pilih Bank Tujuan</h4>
+          <label class="bank-option" onclick="selectBank(this)">
+            <input type="radio" name="bank" value="BCA" />
+            <strong>BCA</strong> - 123 456 7890 a.n Toko Online
+          </label>
+          <label class="bank-option" onclick="selectBank(this)">
+            <input type="radio" name="bank" value="BNI" />
+            <strong>BNI</strong> - 098 765 4321 a.n Toko Online
+          </label>
+          <label class="bank-option" onclick="selectBank(this)">
+            <input type="radio" name="bank" value="BRI" />
+            <strong>BRI</strong> - 111 222 3334 a.n Toko Online
+          </label>
+          <label class="bank-option" onclick="selectBank(this)">
+            <input type="radio" name="bank" value="Mandiri" />
+            <strong>Mandiri</strong> - 555 666 7778 a.n Toko Online
+          </label>
+        </div>
+
+        <!-- Detail E-Wallet -->
+        <div class="payment-detail" id="detail-ewallet">
+          <h4>Pilih E-Wallet</h4>
+          <label class="ewallet-option" onclick="selectEwallet(this)">
+            <input type="radio" name="ewallet" value="GoPay" /> GoPay
+          </label>
+          <label class="ewallet-option" onclick="selectEwallet(this)">
+            <input type="radio" name="ewallet" value="OVO" /> OVO
+          </label>
+          <label class="ewallet-option" onclick="selectEwallet(this)">
+            <input type="radio" name="ewallet" value="DANA" /> DANA
+          </label>
+          <label class="ewallet-option" onclick="selectEwallet(this)">
+            <input type="radio" name="ewallet" value="ShopeePay" /> ShopeePay
+          </label>
+        </div>
+
+        <!-- Detail QRIS -->
+        <div class="payment-detail" id="detail-qris">
+          <h4>Scan QRIS</h4>
+          <div style="text-align:center; padding:20px">
+            <div style="width:180px; height:180px; background:#eee; border:2px dashed #ccc; border-radius:12px; margin:auto; display:flex; align-items:center; justify-content:center; font-size:14px; color:#999">
+              QR Code akan muncul setelah konfirmasi
+            </div>
+            <p style="margin-top:10px; font-size:13px; color:#666">
+              Bisa scan dari GoPay, OVO, DANA, atau aplikasi bank
+            </p>
+          </div>
+        </div>
+
+        <!-- Detail COD -->
+        <div class="payment-detail" id="detail-cod">
+          <h4>Cash on Delivery (COD)</h4>
+          <p style="color:#666; font-size:14px">
+            Bayar tunai saat barang diterima. Siapkan uang pas untuk memudahkan kurir.
+          </p>
+        </div>
+      </div>
+
+      <!-- Tombol Bayar -->
+      <button class="btn-pay" id="btnPay" onclick="processPayment()" disabled>
+        Pilih metode pembayaran dulu
+      </button>
+      <button
+        class="admin-btn primary"
+        style="width:100%; margin-top:10px"
+        onclick="navTo('cart', document.querySelectorAll('nav a')[1])"
+      >
+        Kembali ke Keranjang
+      </button>
+    </section>
+
+    <!-- Riwayat Transaksi -->
+    <section id="history">
+      <h2>Riwayat Transaksi</h2>
+      <div class="history-filter">
+        <button class="active" onclick="filterHistory('all', this)">Semua</button>
+        <button onclick="filterHistory('success', this)">Berhasil</button>
+        <button onclick="filterHistory('pending', this)">Menunggu</button>
+      </div>
+      <div id="historyList"></div>
+    </section>
+
+    <!-- Login / Daftar -->
+    <section id="login">
+      <div id="loginUserView">
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="tabRegister" onclick="switchAuthTab('register')">Daftar</button>
+          <button class="auth-tab" id="tabLogin" onclick="switchAuthTab('login')">Masuk</button>
+        </div>
+
+        <!-- Form Daftar -->
+        <div id="registerForm">
+          <h2 style="text-align:center; margin-bottom:5px">Buat Akun Baru</h2>
+          <p style="text-align:center; color:#888; font-size:13px; margin-top:0">Daftar dulu untuk mulai belanja</p>
+          <div class="gmail-login-box">
+            <label style="font-size:13px; color:#555">Nama Lengkap</label>
+            <input type="text" id="regName" class="admin-input" placeholder="Nama lengkap kamu" />
+            <label style="font-size:13px; color:#555">Email</label>
+            <input type="email" id="regEmail" class="admin-input" placeholder="email@gmail.com" />
+            <label style="font-size:13px; color:#555">Password</label>
+            <input type="password" id="regPassword" class="admin-input" placeholder="Minimal 6 karakter" />
+            <label style="font-size:13px; color:#555">Konfirmasi Password</label>
+            <input type="password" id="regPasswordConfirm" class="admin-input" placeholder="Ulangi password" />
+            <label style="font-size:13px; color:#555">No. HP (opsional)</label>
+            <input type="tel" id="regPhone" class="admin-input" placeholder="08xxxxxxxxxx" />
+            <button
+              class="gmail-btn"
+              style="margin-top:12px; background:#28a745; color:#fff; border-color:#28a745"
+              onclick="registerUser()"
+            >
+              Daftar Sekarang
+            </button>
+          </div>
+          <p style="text-align:center; font-size:13px; color:#888">
+            Sudah punya akun?
+            <a href="#" onclick="switchAuthTab('login'); return false" style="color:#2a72d4">Masuk di sini</a>
+          </p>
+        </div>
+
+        <!-- Form Login -->
+        <div id="loginForm" style="display:none">
+          <h2 style="text-align:center; margin-bottom:5px">Masuk</h2>
+          <p style="text-align:center; color:#888; font-size:13px; margin-top:0">Login dengan akun yang sudah terdaftar</p>
+          <div class="gmail-login-box">
+            <label style="font-size:13px; color:#555">Email</label>
+            <input type="email" id="loginEmail" class="admin-input" placeholder="email@gmail.com" />
+            <label style="font-size:13px; color:#555">Password</label>
+            <input type="password" id="loginPassword" class="admin-input" placeholder="Password" />
+            <button class="gmail-btn" style="margin-top:12px" onclick="userLogin()">Masuk</button>
+          </div>
+          <p style="text-align:center; font-size:13px; color:#888">
+            Belum punya akun?
+            <a href="#" onclick="switchAuthTab('register'); return false" style="color:#2a72d4">Daftar dulu</a>
+          </p>
+          <div class="login-divider"><span>Admin</span></div>
+          <input type="text" id="username" class="admin-input" placeholder="Username admin" />
+          <input type="password" id="password" class="admin-input" placeholder="Password admin" />
+          <button class="admin-btn primary" style="width:100%" onclick="adminLogin()">Masuk Admin</button>
+          <p style="margin-top:10px; color:#888; font-size:13px; text-align:center">Admin: admin / 123</p>
+        </div>
+      </div>
+
+      <!-- View Setelah Login -->
+      <div id="loginLoggedInView" style="display:none; text-align:center">
+        <div class="user-avatar" id="userAvatar">U</div>
+        <h2 id="loggedInName" style="margin-bottom:4px"></h2>
+        <p id="loggedInEmail" style="color:#888; font-size:14px; margin-top:0"></p>
+        <p id="loggedInPhone" style="color:#aaa; font-size:13px; margin-top:0"></p>
+        <button class="admin-btn danger" style="width:100%; margin-top:15px" onclick="gmailLogout()">Logout</button>
+      </div>
+    </section>
+
+    <!-- Tambah Produk -->
+    <section id="addProduct">
+      <h2>Tambah Produk Baru</h2>
+      <div class="admin-section">
+        <h3>Informasi Produk</h3>
+        <label style="font-size:13px; color:#555">Nama Produk</label>
+        <input type="text" id="apName" class="admin-input" placeholder="Contoh: Sepatu Nike Air Max" />
+        <label style="font-size:13px; color:#555">Harga (Rp)</label>
+        <input type="number" id="apPrice" class="admin-input" placeholder="Contoh: 250000" />
+        <label style="font-size:13px; color:#555">Jenis Produk</label>
+        <select id="apCategory" class="admin-input">
+          <option value="">-- Pilih Jenis --</option>
+        </select>
+        <label style="font-size:13px; color:#555">Deskripsi (opsional)</label>
+        <textarea id="apDesc" class="admin-input" rows="3" placeholder="Deskripsi singkat produk..."></textarea>
+        <label style="font-size:13px; color:#555">URL Gambar (opsional)</label>
+        <input type="text" id="apImg" class="admin-input" placeholder="https://contoh.com/gambar.jpg" />
+        <div style="margin-top:15px; display:flex; gap:10px">
+          <button class="admin-btn success" style="flex:1" onclick="submitNewProduct()">Tambah Produk</button>
+          <button class="admin-btn primary" style="flex:1" onclick="navTo('products', document.querySelectorAll('nav a')[0])">Kembali ke Produk</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Admin Panel -->
+    <section id="admin">
+      <h2>Admin Panel</h2>
+
+      <div id="adminNotLoggedIn" style="text-align:center; padding:30px">
+        <p style="font-size:18px; color:#666">Anda harus login dulu sebagai admin.</p>
+        <button class="admin-btn primary" onclick="document.querySelectorAll('nav a')[3].click()">
+          Ke Halaman Login
+        </button>
+      </div>
+
+      <div id="adminContent" style="display:none">
+        <div class="admin-section">
+          <h3>Kelola Jenis Produk</h3>
+          <div style="display:flex; gap:8px">
+            <input type="text" id="newCategory" class="admin-input" placeholder="Nama jenis baru (misal: Elektronik)" style="flex:1" />
+            <button class="admin-btn primary" onclick="addCategory()">Tambah</button>
+          </div>
+          <div id="categoryList" style="margin-top:10px"></div>
+        </div>
+
+        <div class="admin-section">
+          <h3>Tambah Produk Baru</h3>
+          <input type="text" id="newName" class="admin-input" placeholder="Nama Produk" />
+          <input type="number" id="newPrice" class="admin-input" placeholder="Harga" />
+          <select id="newCategorySelect" class="admin-input">
+            <option value="">-- Pilih Jenis Produk --</option>
+          </select>
+          <input type="text" id="newImg" class="admin-input" placeholder="URL Gambar (opsional)" />
+          <button class="admin-btn success" onclick="addProduct()">Tambah Produk</button>
+        </div>
+
+        <div class="admin-section">
+          <h3>Daftar Produk</h3>
+          <div id="adminProducts"></div>
+        </div>
+
+        <div class="admin-section">
+          <h3>&#128260; Sinkronisasi Data</h3>
+          <p style="font-size:13px; color:#666; margin-top:0">
+            Pindahkan data ke perangkat lain dengan Export &amp; Import.
+          </p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap">
+            <button class="admin-btn primary" style="flex:1; min-width:140px" onclick="exportData()">
+              &#128229; Export Data
+            </button>
+            <label class="admin-btn success" style="flex:1; min-width:140px; text-align:center; cursor:pointer; margin:0">
+              &#128228; Import Data
+              <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
+            </label>
+          </div>
+          <p style="font-size:12px; color:#999; margin-bottom:0">
+            Export = simpan semua data ke file JSON.<br>
+            Import = muat data dari file JSON ke perangkat ini.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Modal Sukses Pembayaran -->
+  <div class="modal-overlay" id="paymentSuccessModal">
+    <div class="modal-box">
+      <div class="modal-icon">&#9989;</div>
+      <h2>Pembayaran Berhasil!</h2>
+      <p id="paymentSuccessMsg">Pesanan Anda sedang diproses.</p>
+      <button onclick="closePaymentModal()">Kembali Belanja</button>
+    </div>
+  </div>
+
+  <!-- ========== JAVASCRIPT ========== -->
+  <script>
+    // ==========================================
+    //  GLOBAL STATE
+    // ==========================================
+    var isAdmin = false;
+    var loggedInUser = JSON.parse(localStorage.getItem("loggedInUser")) || null;
+    var cart = [];
+    var categories = JSON.parse(localStorage.getItem("categories")) || ["Elektronik", "Pakaian", "Makanan"];
+    var activeFilter = "Semua";
+    var transactions = JSON.parse(localStorage.getItem("transactions")) || [];
+    var historyFilter = "all";
+    var products = JSON.parse(localStorage.getItem("products")) || [
+      { name: "Produk 1", price: 100000, img: "https://via.placeholder.com/250", category: "Elektronik" },
+      { name: "Produk 2", price: 150000, img: "https://via.placeholder.com/250", category: "Pakaian" },
+      { name: "Produk 3", price: 200000, img: "https://via.placeholder.com/250", category: "Makanan" }
+    ];
+    var registeredUsers = JSON.parse(localStorage.getItem("registeredUsers")) || [];
+    var selectedPayment = "";
+    var selectedPaymentSub = "";
+
+    // ==========================================
+    //  TOAST NOTIFICATION
+    // ==========================================
+    function toast(msg) {
+      var t = document.getElementById("toast");
+      t.innerText = msg;
+      t.style.opacity = 1;
+      setTimeout(function () { t.style.opacity = 0; }, 2000);
+    }
+
+    // ==========================================
+    //  NAVBAR & NAVIGATION
+    // ==========================================
+    function toggleNav() {
+      document.getElementById("navbar").classList.toggle("open");
+    }
+
+    function navTo(id, el) {
+      document.querySelectorAll("#cart,#login,#admin,#products,#addProduct,#checkoutPage,#history")
+        .forEach(function (s) { s.style.display = "none"; });
+
+      var t = document.getElementById(id);
+      t.style.display = "block";
+      window.scrollTo({ top: t.offsetTop - 70, behavior: "smooth" });
+
+      if (id === "history") renderHistory();
+
+      if (id === "admin") {
+        if (isAdmin) {
+          document.getElementById("adminNotLoggedIn").style.display = "none";
+          document.getElementById("adminContent").style.display = "block";
+          renderCategoryList();
+          updateCategorySelect();
+          renderAdminProducts();
+        } else {
+          document.getElementById("adminNotLoggedIn").style.display = "block";
+          document.getElementById("adminContent").style.display = "none";
+        }
+      }
+
+      if (id === "addProduct") updateAddProductCategory();
+
+      document.querySelectorAll("nav a").forEach(function (a) { a.classList.remove("active"); });
+      if (el) el.classList.add("active");
+
+      document.getElementById("navbar").classList.remove("open");
+    }
+
+    // ==========================================
+    //  AUTH / LOGIN
+    // ==========================================
+    function adminLogin() {
+      var u = document.getElementById("username").value;
+      var p = document.getElementById("password").value;
+
+      if (u === "admin" && p === "123") {
+        isAdmin = true;
+        showAdminControls();
+        toast("Admin berhasil login!");
+        setTimeout(function () {
+          document.querySelectorAll("nav a")[4].click();
+        }, 500);
+      } else {
+        toast("Username atau password salah!");
+      }
+    }
+
+    function showAdminControls() {
+      document.querySelectorAll(".admin-only").forEach(function (btn) {
+        btn.style.display = "inline-block";
+      });
+      document.getElementById("navAddProduct").style.display = "inline-block";
+    }
+
+    // ==========================================
+    //  USER REGISTRATION & LOGIN
+    // ==========================================
+    function switchAuthTab(tab) {
+      document.getElementById("registerForm").style.display = (tab === "register") ? "block" : "none";
+      document.getElementById("loginForm").style.display = (tab === "login") ? "block" : "none";
+      document.getElementById("tabRegister").classList.toggle("active", tab === "register");
+      document.getElementById("tabLogin").classList.toggle("active", tab === "login");
+    }
+
+    function registerUser() {
+      var n  = document.getElementById("regName").value.trim();
+      var e  = document.getElementById("regEmail").value.trim().toLowerCase();
+      var p  = document.getElementById("regPassword").value;
+      var pc = document.getElementById("regPasswordConfirm").value;
+      var ph = document.getElementById("regPhone").value.trim();
+
+      if (!n) return toast("Isi nama lengkap!");
+      if (!e || !e.includes("@")) return toast("Format email tidak valid!");
+      if (!p) return toast("Isi password!");
+      if (p.length < 6) return toast("Password minimal 6 karakter!");
+      if (p !== pc) return toast("Password tidak cocok!");
+      if (registeredUsers.find(function (u) { return u.email === e; })) return toast("Email sudah terdaftar!");
+
+      registeredUsers.push({ name: n, email: e, password: p, phone: ph });
+      localStorage.setItem("registeredUsers", JSON.stringify(registeredUsers));
+
+      document.getElementById("regName").value = "";
+      document.getElementById("regEmail").value = "";
+      document.getElementById("regPassword").value = "";
+      document.getElementById("regPasswordConfirm").value = "";
+      document.getElementById("regPhone").value = "";
+
+      toast("Akun berhasil dibuat! Silakan masuk.");
+      switchAuthTab("login");
+      document.getElementById("loginEmail").value = e;
+    }
+
+    function userLogin() {
+      var e = document.getElementById("loginEmail").value.trim().toLowerCase();
+      var p = document.getElementById("loginPassword").value;
+
+      if (!e) return toast("Masukkan email!");
+      if (!p) return toast("Masukkan password!");
+
+      var u = registeredUsers.find(function (x) { return x.email === e; });
+      if (!u) return toast("Email belum terdaftar! Daftar dulu.");
+      if (u.password !== p) return toast("Password salah!");
+
+      loggedInUser = { name: u.name, email: u.email, phone: u.phone || "" };
+      localStorage.setItem("loggedInUser", JSON.stringify(loggedInUser));
+
+      document.getElementById("loginEmail").value = "";
+      document.getElementById("loginPassword").value = "";
+      updateLoginUI();
+      toast("Selamat datang, " + u.name + "!");
+
+      setTimeout(function () {
+        navTo("products", document.querySelectorAll("nav a")[0]);
+      }, 500);
+    }
+
+    function gmailLogout() {
+      loggedInUser = null;
+      localStorage.removeItem("loggedInUser");
+      updateLoginUI();
+      toast("Berhasil logout.");
+    }
+
+    function updateLoginUI() {
+      var uv = document.getElementById("loginUserView");
+      var lv = document.getElementById("loginLoggedInView");
+      var ni = document.getElementById("navUserInfo");
+
+      if (loggedInUser) {
+        uv.style.display = "none";
+        lv.style.display = "block";
+
+        var i = loggedInUser.name.charAt(0).toUpperCase();
+        document.getElementById("userAvatar").textContent = i;
+        document.getElementById("loggedInName").textContent = loggedInUser.name;
+        document.getElementById("loggedInEmail").textContent = loggedInUser.email;
+        document.getElementById("loggedInPhone").textContent = loggedInUser.phone || "";
+
+        if (ni) {
+          ni.style.display = "flex";
+          ni.querySelector(".nav-user-avatar").textContent = i;
+          ni.querySelector(".nav-user-name").textContent = loggedInUser.name.split(" ")[0];
+        }
+      } else {
+        uv.style.display = "block";
+        lv.style.display = "none";
+        switchAuthTab("register");
+        if (ni) ni.style.display = "none";
+      }
+    }
+
+    // ==========================================
+    //  CART / KERANJANG
+    // ==========================================
+    function addToCart(n, p) {
+      cart.push({ name: n, price: p });
+      updateCart();
+      toast("Produk ditambahkan!");
+      saveCart();
+    }
+
+    function updateCart() {
+      var l = document.getElementById("cart-list");
+      var t = document.getElementById("total");
+      l.innerHTML = "";
+      var s = 0;
+
+      cart.forEach(function (i) {
+        l.innerHTML += "<li>" + i.name + " - Rp" + i.price.toLocaleString("id-ID") + "</li>";
+        s += i.price;
+      });
+
+      t.textContent = s.toLocaleString("id-ID");
+    }
+
+    function saveCart() {
+      localStorage.setItem("cart", JSON.stringify(cart));
+    }
+
+    function loadCart() {
+      var d = localStorage.getItem("cart");
+      if (d) {
+        cart = JSON.parse(d);
+        updateCart();
+      }
+    }
+
+    function checkout() {
+      if (cart.length === 0) return toast("Keranjang kosong!");
+      toast("Checkout berhasil!");
+      cart = [];
+      saveCart();
+      updateCart();
+    }
+
+    // ==========================================
+    //  CHECKOUT & PAYMENT
+    // ==========================================
+    function goToCheckout() {
+      if (cart.length === 0) return toast("Keranjang kosong!");
+
+      selectedPayment = "";
+      selectedPaymentSub = "";
+      renderOrderSummary();
+      resetPaymentUI();
+
+      document.querySelectorAll("#cart,#login,#admin,#products,#addProduct,#checkoutPage,#history")
+        .forEach(function (s) { s.style.display = "none"; });
+      document.getElementById("checkoutPage").style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      if (loggedInUser) {
+        document.getElementById("buyerName").value = loggedInUser.name;
+        if (loggedInUser.phone) document.getElementById("buyerPhone").value = loggedInUser.phone;
+      }
+
+      document.querySelectorAll("nav a").forEach(function (a) { a.classList.remove("active"); });
+    }
+
+    function renderOrderSummary() {
+      var b = document.getElementById("orderItems");
+      var t = document.getElementById("orderTotal");
+      var h = "", s = 0;
+
+      cart.forEach(function (i) {
+        h += '<div class="order-item"><span>' + i.name + '</span><span>Rp' + i.price.toLocaleString("id-ID") + '</span></div>';
+        s += i.price;
+      });
+
+      b.innerHTML = h;
+      t.textContent = s.toLocaleString("id-ID");
+    }
+
+    function resetPaymentUI() {
+      document.querySelectorAll(".payment-option").forEach(function (o) { o.classList.remove("selected"); });
+      document.querySelectorAll(".payment-detail").forEach(function (d) {
+        d.classList.remove("visible");
+        d.style.display = "none";
+      });
+      document.querySelectorAll(".bank-option, .ewallet-option").forEach(function (o) { o.classList.remove("selected"); });
+
+      var b = document.getElementById("btnPay");
+      b.disabled = true;
+      b.textContent = "Pilih metode pembayaran dulu";
+    }
+
+    function selectPayment(m) {
+      selectedPayment = m;
+      selectedPaymentSub = "";
+
+      document.querySelectorAll(".payment-option").forEach(function (o) { o.classList.remove("selected"); });
+      var s = document.querySelector('.payment-option input[value="' + m + '"]');
+      if (s) {
+        s.checked = true;
+        s.closest(".payment-option").classList.add("selected");
+      }
+
+      document.querySelectorAll(".payment-detail").forEach(function (d) {
+        d.classList.remove("visible");
+        d.style.display = "none";
+      });
+      var d = document.getElementById("detail-" + m);
+      if (d) {
+        d.style.display = "block";
+        d.classList.add("visible");
+      }
+
+      document.querySelectorAll(".bank-option, .ewallet-option").forEach(function (o) { o.classList.remove("selected"); });
+
+      var b = document.getElementById("btnPay");
+      if (m === "cod" || m === "qris") {
+        b.disabled = false;
+        b.textContent = (m === "cod") ? "Konfirmasi Pesanan (COD)" : "Bayar dengan QRIS";
+      } else {
+        b.disabled = true;
+        b.textContent = (m === "bank") ? "Pilih bank tujuan dulu" : "Pilih e-wallet dulu";
+      }
+    }
+
+    function selectBank(el) {
+      document.querySelectorAll(".bank-option").forEach(function (o) { o.classList.remove("selected"); });
+      el.classList.add("selected");
+      el.querySelector("input").checked = true;
+      selectedPaymentSub = el.querySelector("input").value;
+
+      var b = document.getElementById("btnPay");
+      b.disabled = false;
+      b.textContent = "Bayar via Transfer " + selectedPaymentSub;
+    }
+
+    function selectEwallet(el) {
+      document.querySelectorAll(".ewallet-option").forEach(function (o) { o.classList.remove("selected"); });
+      el.classList.add("selected");
+      el.querySelector("input").checked = true;
+      selectedPaymentSub = el.querySelector("input").value;
+
+      var b = document.getElementById("btnPay");
+      b.disabled = false;
+      b.textContent = "Bayar via " + selectedPaymentSub;
+    }
+
+    function processPayment() {
+      var n  = document.getElementById("buyerName").value.trim();
+      var ph = document.getElementById("buyerPhone").value.trim();
+      var ad = document.getElementById("buyerAddress").value.trim();
+
+      if (!n)  return toast("Isi nama lengkap!");
+      if (!ph) return toast("Isi nomor HP!");
+      if (!ad) return toast("Isi alamat pengiriman!");
+      if (!selectedPayment) return toast("Pilih metode pembayaran!");
+
+      var s = 0;
+      cart.forEach(function (i) { s += i.price; });
+
+      var ml = "";
+      if (selectedPayment === "bank")         ml = "Transfer Bank " + selectedPaymentSub;
+      else if (selectedPayment === "ewallet") ml = selectedPaymentSub;
+      else if (selectedPayment === "qris")    ml = "QRIS";
+      else                                    ml = "COD (Bayar di Tempat)";
+
+      var msg = "Pesanan atas nama <b>" + n + "</b> sebesar <b>Rp" + s.toLocaleString("id-ID") + "</b> via <b>" + ml + "</b> sedang diproses.<br><br>";
+
+      if (selectedPayment === "bank") {
+        msg += "Silakan transfer ke rekening <b>" + selectedPaymentSub + "</b> sesuai nominal.";
+      } else if (selectedPayment === "ewallet") {
+        msg += "Pembayaran via <b>" + selectedPaymentSub + "</b> akan dikonfirmasi otomatis.";
+      } else if (selectedPayment === "qris") {
+        msg += "Scan QR Code yang tersedia untuk menyelesaikan pembayaran.";
+      } else {
+        msg += "Siapkan uang pas <b>Rp" + s.toLocaleString("id-ID") + "</b> saat kurir tiba.";
+      }
+
+      document.getElementById("paymentSuccessMsg").innerHTML = msg;
+      document.getElementById("paymentSuccessModal").classList.add("show");
+
+      transactions.unshift({
+        id: "TRX-" + Date.now(),
+        date: new Date().toLocaleString("id-ID"),
+        buyer: { name: n, phone: ph, address: ad },
+        items: cart.map(function (i) { return { name: i.name, price: i.price }; }),
+        total: s,
+        method: ml,
+        status: (selectedPayment === "cod") ? "pending" : "success"
+      });
+      saveTransactions();
+
+      cart = [];
+      saveCart();
+      updateCart();
+
+      document.getElementById("buyerName").value = "";
+      document.getElementById("buyerPhone").value = "";
+      document.getElementById("buyerAddress").value = "";
+    }
+
+    function closePaymentModal() {
+      document.getElementById("paymentSuccessModal").classList.remove("show");
+      navTo("products", document.querySelectorAll("nav a")[0]);
+    }
+
+    // ==========================================
+    //  CATEGORIES
+    // ==========================================
+    function saveCategories() {
+      localStorage.setItem("categories", JSON.stringify(categories));
+    }
+
+    function addCategory() {
+      if (!isAdmin) return toast("Hanya admin!");
+      var n = document.getElementById("newCategory").value.trim();
+      if (!n) return toast("Nama jenis tidak boleh kosong!");
+      if (categories.includes(n)) return toast("Jenis sudah ada!");
+
+      categories.push(n);
+      saveCategories();
+      renderCategoryFilter();
+      renderCategoryList();
+      updateCategorySelect();
+      document.getElementById("newCategory").value = "";
+      toast("Jenis produk '" + n + "' ditambahkan!");
+    }
+
+    function deleteCategory(i) {
+      if (!isAdmin) return toast("Hanya admin!");
+      var r = categories.splice(i, 1)[0];
+      saveCategories();
+      renderCategoryFilter();
+      renderCategoryList();
+      updateCategorySelect();
+      toast("Jenis '" + r + "' dihapus!");
+    }
+
+    function renderCategoryFilter() {
+      var b = document.getElementById("categoryFilter");
+      var h = '<button class="' + (activeFilter === "Semua" ? "active" : "") + '" onclick="filterByCategory(\'Semua\')">Semua</button>';
+      categories.forEach(function (c) {
+        h += '<button class="' + (activeFilter === c ? "active" : "") + '" onclick="filterByCategory(\'' + c + '\')">' + c + '</button>';
+      });
+      b.innerHTML = h;
+    }
+
+    function renderCategoryList() {
+      var b = document.getElementById("categoryList");
+      if (!b) return;
+      if (!categories.length) {
+        b.innerHTML = '<p style="color:#888">Belum ada jenis produk.</p>';
+        return;
+      }
+      var h = "";
+      categories.forEach(function (c, i) {
+        h += '<div class="category-list-item"><span>' + c + '</span>'
+           + '<button class="admin-btn danger" style="padding:4px 10px; font-size:12px; margin:0" onclick="deleteCategory(' + i + ')">Hapus</button></div>';
+      });
+      b.innerHTML = h;
+    }
+
+    function updateCategorySelect() {
+      var s = document.getElementById("newCategorySelect");
+      if (!s) return;
+      s.innerHTML = '<option value="">-- Pilih Jenis Produk --</option>';
+      categories.forEach(function (c) {
+        s.innerHTML += '<option value="' + c + '">' + c + '</option>';
+      });
+    }
+
+    function updateAddProductCategory() {
+      var s = document.getElementById("apCategory");
+      if (!s) return;
+      s.innerHTML = '<option value="">-- Pilih Jenis --</option>';
+      categories.forEach(function (c) {
+        s.innerHTML += '<option value="' + c + '">' + c + '</option>';
+      });
+    }
+
+    function filterByCategory(c) {
+      activeFilter = c;
+      renderProducts();
+      renderCategoryFilter();
+    }
+
+    // ==========================================
+    //  PRODUCTS
+    // ==========================================
+    function saveProducts() {
+      localStorage.setItem("products", JSON.stringify(products));
+    }
+
+    function renderProducts() {
+      var l = document.querySelector(".product-list");
+      l.innerHTML = "";
+
+      var f = (activeFilter === "Semua") ? products : products.filter(function (p) { return p.category === activeFilter; });
+
+      if (!f.length) {
+        l.innerHTML = '<p style="text-align:center; color:#888; grid-column:1/-1">Tidak ada produk di jenis ini.</p>';
+      }
+
+      f.forEach(function (p) {
+        var i = products.indexOf(p);
+        var d = p.desc ? '<p style="font-size:13px; color:#666">' + p.desc + '</p>' : '';
+        l.innerHTML +=
+          '<div class="product">'
+          + '<img src="' + p.img + '">'
+          + '<span class="category-tag">' + (p.category || "Umum") + '</span>'
+          + '<h3>' + p.name + '</h3>'
+          + d
+          + '<p>Harga: Rp' + p.price.toLocaleString("id-ID") + '</p>'
+          + '<button onclick="addToCart(\'' + p.name + '\',' + p.price + ')">Tambah ke Keranjang</button>'
+          + '<button class="admin-only" style="display:none; background:#ffa500" onclick="editProduct(' + i + ')">Edit</button>'
+          + '<button class="admin-only" style="display:none; background:#d9534f" onclick="deleteProduct(' + i + ')">Hapus</button>'
+          + '</div>';
+      });
+
+      if (isAdmin) showAdminControls();
+    }
+
+    function deleteProduct(i) {
+      products.splice(i, 1);
+      saveProducts();
+      renderProducts();
+      renderAdminProducts();
+      toast("Produk dihapus admin.");
+    }
+
+    function editProduct(i) {
+      var n = prompt("Nama produk baru:", products[i].name);
+      var p = prompt("Harga baru:", products[i].price);
+      var c = prompt("Jenis produk:\n(" + categories.join(", ") + ")", products[i].category || "");
+
+      if (n && p) {
+        products[i].name = n;
+        products[i].price = parseInt(p);
+        if (c) products[i].category = c;
+        saveProducts();
+        renderProducts();
+        renderAdminProducts();
+        toast("Produk berhasil diedit admin.");
+      }
+    }
+
+    function addProduct() {
+      if (!isAdmin) return toast("Hanya admin!");
+
+      var n   = document.getElementById("newName").value;
+      var p   = document.getElementById("newPrice").value;
+      var c   = document.getElementById("newCategorySelect").value;
+      var img = document.getElementById("newImg").value || "https://via.placeholder.com/250";
+
+      if (!n || !p) return toast("Isi nama dan harga!");
+      if (!c) return toast("Pilih jenis produk!");
+
+      products.push({ name: n, price: parseInt(p), img: img, category: c });
+      saveProducts();
+      renderProducts();
+      renderAdminProducts();
+
+      document.getElementById("newName").value = "";
+      document.getElementById("newPrice").value = "";
+      document.getElementById("newCategorySelect").value = "";
+      document.getElementById("newImg").value = "";
+      toast("Produk '" + n + "' ditambahkan!");
+    }
+
+    function submitNewProduct() {
+      if (!isAdmin) return toast("Hanya admin!");
+
+      var n   = document.getElementById("apName").value.trim();
+      var p   = document.getElementById("apPrice").value;
+      var c   = document.getElementById("apCategory").value;
+      var d   = document.getElementById("apDesc").value.trim();
+      var img = document.getElementById("apImg").value.trim() || "https://via.placeholder.com/250";
+
+      if (!n) return toast("Isi nama produk!");
+      if (!p || parseInt(p) <= 0) return toast("Isi harga yang valid!");
+      if (!c) return toast("Pilih jenis produk!");
+
+      products.push({ name: n, price: parseInt(p), img: img, category: c, desc: d });
+      saveProducts();
+      renderProducts();
+
+      document.getElementById("apName").value = "";
+      document.getElementById("apPrice").value = "";
+      document.getElementById("apCategory").value = "";
+      document.getElementById("apDesc").value = "";
+      document.getElementById("apImg").value = "";
+
+      toast("Produk '" + n + "' berhasil ditambahkan!");
+      setTimeout(function () {
+        navTo("products", document.querySelectorAll("nav a")[0]);
+      }, 1000);
+    }
+
+    function renderAdminProducts() {
+      var b = document.getElementById("adminProducts");
+      if (!b) return;
+      if (!products.length) {
+        b.innerHTML = '<p style="color:#888">Belum ada produk.</p>';
+        return;
+      }
+      b.innerHTML = "";
+      products.forEach(function (p, i) {
+        b.innerHTML +=
+          '<div class="category-list-item" style="flex-wrap:wrap">'
+          + '<div><b>' + p.name + '</b> <span class="category-tag">' + (p.category || "Umum") + '</span><br>'
+          + '<small>Rp' + p.price.toLocaleString("id-ID") + '</small></div>'
+          + '<div style="display:flex; gap:6px">'
+          + '<button class="admin-btn primary" style="padding:4px 10px; font-size:12px; margin:0" onclick="editProduct(' + i + ')">Edit</button>'
+          + '<button class="admin-btn danger" style="padding:4px 10px; font-size:12px; margin:0" onclick="deleteProduct(' + i + ')">Hapus</button>'
+          + '</div></div>';
+      });
+    }
+
+    // ==========================================
+    //  TRANSACTION HISTORY
+    // ==========================================
+    function saveTransactions() {
+      localStorage.setItem("transactions", JSON.stringify(transactions));
+    }
+
+    function renderHistory() {
+      var b = document.getElementById("historyList");
+      var f = transactions;
+
+      if (historyFilter === "success")     f = transactions.filter(function (t) { return t.status === "success"; });
+      else if (historyFilter === "pending") f = transactions.filter(function (t) { return t.status === "pending"; });
+
+      if (!f.length) {
+        b.innerHTML = '<div class="history-empty"><span>&#128230;</span>Belum ada transaksi'
+          + (historyFilter !== "all" ? " dengan status ini." : ".")
+          + '<br><small style="color:#bbb">Transaksi akan muncul setelah checkout.</small></div>';
+        return;
+      }
+
+      var h = "";
+      f.forEach(function (t, i) {
+        var sc = (t.status === "success") ? "success" : "pending";
+        var sl = (t.status === "success") ? "Berhasil" : "Menunggu";
+
+        var ih = "";
+        t.items.forEach(function (x) {
+          ih += '<div class="trx-item-row"><span>' + x.name + '</span><span>Rp' + x.price.toLocaleString("id-ID") + '</span></div>';
+        });
+
+        h += '<div class="trx-card">'
+           + '<div class="trx-header"><div><span class="trx-id">' + t.id + '</span><br><span class="trx-date">' + t.date + '</span></div>'
+           + '<span class="trx-status ' + sc + '">' + sl + '</span></div>'
+           + '<div class="trx-buyer">&#128100; ' + t.buyer.name + ' &middot; ' + t.buyer.phone + '</div>'
+           + '<div class="trx-items">' + ih + '</div>'
+           + '<div class="trx-footer"><span class="trx-total">Rp' + t.total.toLocaleString("id-ID") + '</span>'
+           + '<span class="trx-method">' + t.method + '</span>'
+           + (t.status === "pending"
+              ? '<button class="admin-btn success" style="padding:4px 12px; font-size:12px; margin:0" onclick="confirmTransaction(' + i + ')">Konfirmasi</button>'
+              : '')
+           + '</div></div>';
+      });
+
+      b.innerHTML = h;
+    }
+
+    function filterHistory(f, el) {
+      historyFilter = f;
+      document.querySelectorAll(".history-filter button").forEach(function (b) { b.classList.remove("active"); });
+      if (el) el.classList.add("active");
+      renderHistory();
+    }
+
+    function confirmTransaction(i) {
+      transactions[i].status = "success";
+      saveTransactions();
+      renderHistory();
+      toast("Transaksi " + transactions[i].id + " dikonfirmasi!");
+    }
+
+    // ==========================================
+    //  EXPORT & IMPORT DATA
+    // ==========================================
+    function exportData() {
+      var data = {
+        products: products,
+        categories: categories,
+        transactions: transactions,
+        cart: cart,
+        registeredUsers: registeredUsers,
+        loggedInUser: loggedInUser,
+        exportDate: new Date().toLocaleString("id-ID")
+      };
+
+      var json = JSON.stringify(data, null, 2);
+      var blob = new Blob([json], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "toserba-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      toast("Data berhasil di-export!");
+    }
+
+    function importData(event) {
+      var file = event.target.files[0];
+      if (!file) return;
+
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          var data = JSON.parse(e.target.result);
+
+          if (!data.products || !data.categories) {
+            toast("File tidak valid! Pastikan file dari Export.");
+            return;
+          }
+
+          if (!confirm("Import akan menimpa semua data saat ini.\nLanjutkan?")) return;
+
+          products = data.products || [];
+          categories = data.categories || [];
+          transactions = data.transactions || [];
+          cart = data.cart || [];
+          registeredUsers = data.registeredUsers || [];
+
+          if (data.loggedInUser) {
+            loggedInUser = data.loggedInUser;
+            localStorage.setItem("loggedInUser", JSON.stringify(loggedInUser));
+          }
+
+          saveProducts();
+          saveCategories();
+          saveTransactions();
+          saveCart();
+          localStorage.setItem("registeredUsers", JSON.stringify(registeredUsers));
+
+          updateCart();
+          renderProducts();
+          renderCategoryFilter();
+          renderCategoryList();
+          updateCategorySelect();
+          renderAdminProducts();
+          updateLoginUI();
+
+          toast("Data berhasil di-import! (" + data.exportDate + ")");
+        } catch (err) {
+          toast("Gagal membaca file! Pastikan format JSON benar.");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    // ==========================================
+    //  INIT ON PAGE LOAD
+    // ==========================================
+    document.addEventListener("DOMContentLoaded", function () {
+      loadCart();
+      renderProducts();
+      renderCategoryFilter();
+      updateLoginUI();
+    });
+  </script>
+</body>
+</html>
